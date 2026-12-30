@@ -2,6 +2,8 @@
 
 Turn the call button on your USB headset into a voice button for Claude on the Mac. Dictate with [Wispr Flow](https://wisprflow.ai), then jump to Claude and back, without touching the keyboard.
 
+![A headset and its call button: double-press to start dictating, press once while recording to stop and paste, press once otherwise to go to Claude or back again](docs/headset.svg)
+
 | Call button | What it does |
 |---|---|
 | Double-press | Starts recording in Wispr Flow |
@@ -19,9 +21,17 @@ The volume buttons keep working as usual.
 
 ## Get the headset
 
-The headset behind this project is [on Amazon.de](https://www.amazon.de/dp/B0DX7CKDH3) (not an affiliate link).
+This project was made with the **Jabra Evolve 20 Mono, optimized for Microsoft Teams**: [see it on Amazon.de](https://www.amazon.de/dp/B0DX7CKDH3) (not an affiliate link).
 
-Before you buy, check that the listing says **Jabra Evolve 20 MS**, wired USB. Jabra sells several versions of the Evolve 20, and the others haven't been tested. The code is set up for the version with USB IDs `0x0b0e` and `0x0302`. If yours has different IDs, see [Other headsets](#other-headsets).
+Choose these options on the product page:
+
+| Option | Choose |
+|---|---|
+| Style | Mono |
+| Connection | USB-C + USB-A adapter |
+| Configuration | Optimized for Microsoft Teams ("Optimiert für Microsoft Teams") |
+
+Other versions, such as stereo or "all platforms", haven't been tested and may use different USB IDs. The code is set up for `0x0b0e` and `0x0302`. If yours has different IDs, see [Other headsets](#other-headsets).
 
 ## Install
 
