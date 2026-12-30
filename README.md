@@ -17,6 +17,12 @@ The volume buttons keep working as usual.
 - A supported headset. **Only the wired Jabra Evolve 20 MS has been tested.** See [Other headsets](#other-headsets).
 - Apple's command line tools. If you don't have them, run `xcode-select --install`.
 
+## Get the headset
+
+The headset behind this project is [on Amazon.de](https://www.amazon.de/dp/B0DX7CKDH3) (not an affiliate link).
+
+Before you buy, check that the listing says **Jabra Evolve 20 MS**, wired USB. Jabra sells several versions of the Evolve 20, and the others haven't been tested. The code is set up for the version with USB IDs `0x0b0e` and `0x0302`. If yours has different IDs, see [Other headsets](#other-headsets).
+
 ## Install
 
 ```bash
