@@ -20,7 +20,7 @@ Usage: claude-headset-operator [--vendor ID] [--product ID] [--app BUNDLE_ID] [-
   --vendor ID       USB vendor ID   (default 0x0b0e, Jabra)
   --product ID      USB product ID  (default 0x0302, Evolve 20 MS)
   --app BUNDLE_ID   app a single press switches to (default com.anthropic.claudefordesktop)
-  --monitor         only print the signals the headset sends, do nothing else
+  --monitor         only print the signals the headset sends, switch and dictate nothing
 """
 func fail(_ s: String) -> Never { FileHandle.standardError.write(Data((s + "\n").utf8)); exit(2) }
 func parseID(_ s: String) -> Int {
@@ -116,9 +116,36 @@ func callButton(double: Bool) {
 
 // MARK: Headset
 
+/// The Evolve 20 reports a double-press (Redial) only after it has been in a call since it got power.
+/// So each time it connects, briefly signal a call and end it again. Its call light turns on for a moment.
+var ignoreButtonsUntil = Date.distantPast
+func prime(_ device: IOHIDDevice, attempt: Int = 1) {
+    let match = [kIOHIDElementUsagePageKey: 0x08, kIOHIDElementUsageKey: 0x17] as CFDictionary   // Off-Hook light
+    let elements = IOHIDDeviceCopyMatchingElements(device, match, 0) as? [IOHIDElement] ?? []
+    guard let offHook = elements.first(where: { IOHIDElementGetType($0) == kIOHIDElementTypeOutput }) else {
+        return log("headset has no call signal, double-press may not work")
+    }
+    func set(_ on: Int) -> IOReturn {
+        IOHIDDeviceSetValue(device, offHook, IOHIDValueCreateWithIntegerValue(kCFAllocatorDefault, offHook, mach_absolute_time(), on))
+    }
+    ignoreButtonsUntil = Date() + 2.5
+    let result = set(1)
+    guard result == kIOReturnSuccess else {
+        log(String(format: "could not prepare headset (0x%08x), attempt %d", UInt32(bitPattern: result), attempt))
+        if attempt < 5 { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { prime(device, attempt: attempt + 1) } }
+        return
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+        log(set(0) == kIOReturnSuccess ? "headset ready" : "could not end the call signal; replug the headset if its light stays on")
+    }
+}
+
 let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
 IOHIDManagerSetDeviceMatching(manager, [kIOHIDVendorIDKey: vendorID, kIOHIDProductIDKey: productID] as CFDictionary)
-IOHIDManagerRegisterDeviceMatchingCallback(manager, { _, _, _, _ in log("headset connected") }, nil)
+IOHIDManagerRegisterDeviceMatchingCallback(manager, { _, _, _, device in
+    log("headset connected")
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { prime(device) }
+}, nil)
 IOHIDManagerRegisterDeviceRemovalCallback(manager, { _, _, _, _ in log("headset disconnected") }, nil)
 IOHIDManagerRegisterInputValueCallback(manager, { _, _, _, value in
     guard IOHIDValueGetLength(value) <= 4 else { return }
@@ -128,7 +155,7 @@ IOHIDManagerRegisterInputValueCallback(manager, { _, _, _, value in
         if id != 0xffffffff { log(String(format: "page=0x%04x usage=0x%02x value=%d", page, id, n)) }
         return
     }
-    guard page == 0x0b, n == 1 else { return }   // 0x0b = USB telephony page
+    guard page == 0x0b, n == 1, Date() > ignoreButtonsUntil else { return }   // 0x0b = USB telephony page
     switch id {
     case 0x24: callButton(double: true)    // Redial: the headset's own double-press signal
     case 0x20: callButton(double: false)   // Hook Switch: single press

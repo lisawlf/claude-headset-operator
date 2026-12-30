@@ -51,6 +51,7 @@ Wispr Flow can press Enter for you. Turn on the **Press Enter** command in its e
 
 ## Good to know
 
+- When the headset connects, its call light turns on for a moment. The Evolve 20 only reports a double-press after it has been in a call, so the helper briefly signals one. Wait about 5 seconds after plugging in before you use the button, and plug the headset in before you join a call, not during one.
 - After a single press, wait about 4 seconds before pressing again. The Evolve 20 seems to miss presses during that time.
 - The mute button isn't used. On the Evolve 20 it only sends a signal while the headset is in a call.
 - The helper doesn't know about calls. If you also use the headset for calls, the call button will still trigger these actions.
